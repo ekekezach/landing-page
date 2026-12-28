@@ -1,0 +1,29 @@
+# Looks at the waiting list every 4 hours so the free database stays awake.
+# It only reads: nothing is added, and no personal details are returned.
+name: Waiting list check-in
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/waiting-list-check.yml"]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the waiting list is awake
+        run: |
+          for try in 1 2 3 4 5 6; do
+            answer=$(curl -sS -m 40 https://vnrdpgypktexbuncbeic.supabase.co/functions/v1/join-waiting-list || true)
+            echo "Try $try: $answer"
+            if [ "$answer" = '{"ready":true}' ]; then echo "The waiting list is working."; exit 0; fi
+            sleep 30
+          done
+          echo "::error::The waiting list did not answer. Open the Supabase dashboard and check the AURASPAN project is running."
+          exit 1
