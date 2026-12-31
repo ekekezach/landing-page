@@ -372,7 +372,7 @@ const finish=()=>{if(done)return;done=true;T.forEach(clearTimeout);E.classList.a
  const g=document.createRange();g.selectNodeContents(h);const a=g.getBoundingClientRect(),b=box.getBoundingClientRect(),ls=parseFloat(getComputedStyle(h).letterSpacing)||0,k=(a.width-ls)/(b.width*.5361);
  const cx=a.left+(a.width-ls)/2,cy=a.top+a.height/2;box.style.transform=`translate(${cx-(b.left+b.width/2)}px,${cy-(b.top+b.height*.5056)}px) scale(${k})`;film.classList.add('go');
  let met=false;const meet=()=>{if(met)return;met=true;E.classList.remove('settle');film.classList.add('out');setTimeout(off,320)};box.addEventListener('transitionend',e=>{if(e.target===box&&e.propertyName==='transform')meet()});setTimeout(meet,1800)};
-const still=()=>{box.textContent='';const m=new Image;m.alt='';m.onload=()=>T.push(setTimeout(()=>{last=true;finish()},S));m.onerror=finish;m.src='media/intro.webp';box.append(m)};
+const still=()=>{if(done||box.querySelector('img'))return;box.textContent='';const m=new Image;m.alt='';m.onload=()=>{clearTimeout(slow);T.push(setTimeout(()=>{last=true;finish()},S))};const slow=setTimeout(finish,4500);T.push(slow);m.onerror=finish;m.src='media/intro-b.webp';box.append(m)};
 const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.src='media/intro.mp4';box.append(v);
 v.onended=()=>{last=true;finish()};v.onerror=still;const p=v.play();if(p)p.catch(still);
 T.push(setTimeout(()=>{if(!v.currentTime&&!box.querySelector('img'))finish()},4000),setTimeout(finish,13000));
